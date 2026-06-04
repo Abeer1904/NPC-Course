@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NPC Energy Course — Full 7 Modules</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1b4332;--dark:#0d2318;--dark2:#122a1c;--panel:#1b4332;
+  --green:#52b788;--amber:#e8763a;--cream:#f0e6c8;--cream-dark:#ddd0a8;
+  --red:#bc4749;--gold:#f5c842;--white:#fff;--grey:#7a8a7e;
+  --muted:rgba(240,230,200,0.55);
+}
+body{font-family:'Segoe UI',-apple-system,sans-serif;background:#173426;background-image:linear-gradient(rgba(255,255,255,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.035) 1px,transparent 1px);background-size:44px 44px;min-height:100vh;padding:18px;color:var(--cream)}
+
+/* NAV */
+.topnav{display:flex;align-items:center;gap:14px;margin-bottom:14px;padding:12px 14px;background:rgba(13,35,24,0.92);border:1px solid rgba(240,230,200,0.08);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.22);position:sticky;top:10px;z-index:10;backdrop-filter:blur(14px)}
+.nav-logo{font-size:12px;font-weight:900;letter-spacing:2.4px;text-transform:uppercase;color:var(--cream)}
+.nav-title{font-size:13px;font-weight:800;color:rgba(240,230,200,0.86);flex:1}
+.nav-xp{font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
+.p-btn{padding:4px 11px;border-radius:20px;border:1.5px solid rgba(240,230,200,0.25);background:transparent;color:rgba(240,230,200,0.5);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.5px}
+.p-btn.active{background:var(--cream);border-color:var(--cream);color:var(--dark)}
+.p-btn:hover:not(.active){border-color:var(--cream);color:var(--cream)}
+
+/* PROGRESS STRIP */
+.pstrip{min-height:44px;background:rgba(18,42,28,0.82);border:1px solid rgba(240,230,200,0.07);border-radius:12px;margin-bottom:12px;display:flex;align-items:center;padding:6px 10px;gap:4px;overflow-x:auto;scrollbar-width:none}
+.pstrip::-webkit-scrollbar,.tabbar::-webkit-scrollbar{display:none}
+.ms{font-size:9px;font-weight:800;padding:5px 10px;border-radius:999px;white-space:nowrap;cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.4px}
+.ms.done{background:rgba(82,183,136,0.25);color:var(--green)}
+.ms.active{background:var(--amber);color:#fff}
+.ms.locked{background:rgba(255,255,255,0.05);color:rgba(240,230,200,0.3);cursor:default}
+.ms.unlocked{background:rgba(240,230,200,0.1);color:var(--cream);cursor:pointer}
+.ma{color:rgba(240,230,200,0.2);font-size:9px;flex-shrink:0}
+
+/* MAIN GRID */
+.grid{display:grid;grid-template-columns:220px minmax(520px,1fr) 330px;gap:12px;align-items:start}
+
+/* PATHWAY */
+.pw-panel{background:rgba(13,35,24,0.94);border:1px solid rgba(240,230,200,0.08);border-radius:14px;padding:15px 12px;min-height:580px;position:sticky;top:84px}
+.pw-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.pw-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--cream)}
+.lives{display:flex;gap:2px;font-size:13px}
+.heart.lost{opacity:.2;filter:grayscale(1)}
+.ucard{text-align:center;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid rgba(240,230,200,0.1)}
+.avatar-hex{width:50px;height:50px;background:#2d6a4f;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;margin:0 auto 5px;font-size:22px;border:2px solid var(--cream-dark)}
+.uname{font-size:11px;font-weight:800;color:var(--cream)}
+.ulvl{font-size:10px;color:var(--gold);font-weight:700;margin-top:1px}
+.xpbar{height:4px;border-radius:2px;background:rgba(255,255,255,0.1);overflow:hidden;margin-top:5px}
+.xpfill{height:100%;border-radius:2px;background:var(--gold);transition:width .4s}
+.xptxt{font-size:9px;color:var(--muted);margin-top:2px}
+.ptrack{display:flex;flex-direction:column;align-items:center}
+.pnode{display:flex;align-items:center;gap:8px;width:100%;cursor:pointer;padding:3px 0}
+.nc{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:transform .2s;border:2px solid transparent}
+.nc:hover{transform:scale(1.1)}
+.nc.done{background:var(--green);border-color:transparent}
+.nc.curr{background:var(--amber);animation:pulse 2s infinite}
+.nc.locked{background:rgba(255,255,255,0.08)}
+.nc.unlocked{background:rgba(240,230,200,0.15);border-color:rgba(240,230,200,0.3)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(232,118,58,.3)}50%{box-shadow:0 0 0 7px rgba(232,118,58,.1)}}
+.nlbl{font-size:9px;font-weight:700;color:var(--muted);line-height:1.3}
+.nlbl.curr{color:var(--amber)}
+.nlbl.done{color:var(--green)}
+.pline{width:2px;height:14px;background:rgba(255,255,255,0.1);margin:0 auto}
+
+/* BADGES */
+.bg-panel{background:transparent;border-radius:0;padding:0;min-height:0}
+.bg-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--dark);text-align:center;margin-bottom:12px}
+.bi{background:rgba(255,255,255,0.74);border-radius:10px;padding:9px 7px;text-align:center;margin-bottom:8px;cursor:pointer;transition:transform .2s;border:1px solid rgba(0,0,0,0.05)}
+.bi:hover:not(.locked){transform:scale(1.03)}
+.bi.locked{opacity:.35;filter:grayscale(1)}
+.bi .bicon{font-size:26px;margin-bottom:3px}
+.bi .bname{font-size:9px;font-weight:800;color:var(--dark);text-transform:uppercase;letter-spacing:.3px}
+.blbl{font-size:9px;font-weight:700;padding:2px 5px;border-radius:5px;display:inline-block;margin-top:2px}
+.bl-earned{background:#27ae60;color:#fff}
+.bl-prog{background:var(--dark);color:var(--gold)}
+.bl-locked{background:#ccc;color:#666}
+
+/* CENTER LESSON */
+.lesson{background:#fffdf7;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:580px;color:#1a1a1a;box-shadow:0 22px 60px rgba(0,0,0,.23)}
+.ltop{background:linear-gradient(135deg,#0d2318,#173f2b);padding:18px 20px 15px;color:var(--cream)}
+.lkick{font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:var(--green);margin-bottom:4px}
+.ltitle{font-size:24px;font-weight:900;line-height:1.12;letter-spacing:0}
+.lmeta{display:flex;gap:8px;margin-top:5px;flex-wrap:wrap}
+.lchip{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,0.1);color:rgba(240,230,200,0.8)}
+.tabbar{display:flex;gap:6px;background:#f5f1e6;border-bottom:1px solid #e3dac5;padding:8px 10px;scrollbar-width:none}
+.tb{padding:8px 12px;font-size:10px;font-weight:900;border:1px solid transparent;border-radius:999px;background:transparent;cursor:pointer;color:#716b5d;transition:all .2s;text-transform:uppercase;letter-spacing:.5px}
+.tb.active{color:#13281c;background:#fff;border-color:#e4d7ba;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.tpane{display:none;padding:18px;overflow-y:auto;flex:1}
+.tpane.active{display:block}
+.cc{background:#f8f7f2;border-radius:12px;padding:15px;margin-bottom:12px;border:1px solid #ebe2d0}
+.cc.hi{background:linear-gradient(135deg,#fff8f0,#fff);border-color:#ffd8b0}
+.clbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--amber);margin-bottom:6px}
+.cbody{font-size:12px;line-height:1.7;color:#333}
+.cbody strong{color:#111}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0}
+.mstat{background:var(--dark);color:var(--cream);border-radius:8px;padding:9px 7px;text-align:center}
+.mstat .v{font-size:17px;font-weight:900;color:var(--gold)}
+.mstat .l{font-size:9px;color:var(--muted);margin-top:1px;line-height:1.3}
+.ebar-wrap{margin:9px 0}
+.erow{margin-bottom:5px}
+.elbl{font-size:10px;color:#555;display:flex;justify-content:space-between;margin-bottom:2px}
+.ebar{height:6px;border-radius:3px;background:#eee;overflow:hidden}
+.efill{height:100%;border-radius:3px}
+.appgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.acard{border:2px solid #e0e0e0;border-radius:7px;padding:7px 4px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+.acard.on{border-color:var(--amber);background:#fff8f0}
+.acard .ai{font-size:16px}.acard .an{font-size:9px;font-weight:700;color:#444}.acard .aw{font-size:10px;color:var(--amber);font-weight:800}
+.atotal{text-align:center;padding:7px;background:var(--dark);border-radius:7px;color:var(--cream);font-size:11px;margin-top:3px}
+.atotal strong{color:var(--gold);font-size:15px}
+.cshdr{background:var(--dark);border-radius:9px;padding:13px;color:var(--cream);margin-bottom:9px}
+.cskick{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:3px}
+.cstitle{font-size:14px;font-weight:900}
+.cssub{font-size:10px;color:var(--muted);margin-top:2px}
+.tl{padding-left:15px;border-left:2px solid #e0e0e0;margin:9px 0}
+.tli{position:relative;margin-bottom:11px}
+.tli::before{content:'';position:absolute;left:-19px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.tlt{font-size:11px;font-weight:800;color:#1a1a1a}
+.tlb{font-size:11px;color:#555;line-height:1.5;margin-top:1px}
+.insight{background:#e8f5e9;border-radius:9px;padding:12px;border:1px solid #a5d6a7;margin-top:6px}
+.ilbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#2e7d32;margin-bottom:4px}
+.ibody{font-size:12px;line-height:1.6;color:#333}
+.case-tree{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;align-items:start}
+.case-stage{background:#102719;color:var(--cream);border-radius:14px;padding:16px;border:1px solid rgba(245,200,66,.22);min-height:250px}
+.case-kicker{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:var(--green);margin-bottom:6px}
+.case-title{font-size:20px;font-weight:900;line-height:1.15;margin-bottom:8px}
+.case-body{font-size:12px;line-height:1.65;color:rgba(240,230,200,.82);max-width:680px}
+.case-choices{display:grid;gap:8px;margin-top:14px}
+.case-choice{border:1px solid rgba(240,230,200,.16);background:rgba(255,255,255,.055);color:var(--cream);border-radius:10px;padding:10px 11px;text-align:left;cursor:pointer;transition:all .18s}
+.case-choice:hover{border-color:var(--amber);background:rgba(232,118,58,.12)}
+.case-choice strong{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--gold);margin-bottom:3px}
+.case-choice span{font-size:11px;line-height:1.45;color:rgba(240,230,200,.78)}
+.case-map{background:#f8f7f2;border:1px solid #ebe2d0;border-radius:12px;padding:12px;color:#1a1a1a}
+.case-map-title{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#8a6b32;margin-bottom:8px}
+.case-step{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:800;color:#777;margin-bottom:7px}
+.case-dot{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e9dfc8;color:#70552a;font-size:9px;flex-shrink:0}
+.case-step.active{color:#13281c}.case-step.active .case-dot{background:var(--amber);color:#fff}
+.case-actions{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.case-nav{border:1px solid #ddd1b9;background:#fff;color:#333;border-radius:999px;padding:6px 10px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;cursor:pointer}
+.case-nav:disabled{opacity:.4;cursor:default}
+.case-evidence{margin-top:12px;border-top:1px solid #e6dcc7;padding-top:12px}
+.case-evidence summary{cursor:pointer;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;color:#6a4b19;margin-bottom:8px}
+.rcard{display:flex;align-items:flex-start;gap:9px;padding:9px 10px;border-radius:8px;border:1px solid #e8e8e8;background:#fff;margin-bottom:7px;cursor:pointer;transition:border-color .15s;text-decoration:none;color:inherit}
+.rcard:hover{border-color:#333}
+.ricon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.rtitle{font-size:11px;font-weight:700;line-height:1.3}
+.rmeta{font-size:10px;color:#888;margin-top:1px}
+.rtag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;margin-left:4px;display:inline-block}
+/* Decision zone */
+.dzone{background:#102719;padding:11px 16px 12px;border-top:3px solid var(--amber);border-bottom:1px solid rgba(240,230,200,0.08);flex-shrink:0;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}
+.dprompt{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--cream);margin:0}
+.dopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;grid-column:1 / -1;grid-row:2}
+.dbtn{min-height:58px;padding:9px 10px;border-radius:10px;border:1.5px solid rgba(240,230,200,0.15);background:rgba(255,255,255,0.05);cursor:pointer;font-size:10px;font-weight:750;color:rgba(240,230,200,0.72);text-align:left;transition:all .2s;line-height:1.35}
+.dbtn:hover{border-color:var(--cream);color:var(--cream);background:rgba(240,230,200,0.08)}
+.dbtn.sel{border-color:var(--amber);background:rgba(232,118,58,0.15);color:var(--cream)}
+.dlbl{font-size:8px;text-transform:uppercase;letter-spacing:.5px;opacity:.5;display:block;margin-bottom:2px}
+/* Complete btn */
+.complete-btn{display:block;width:auto;min-width:220px;margin:0;padding:8px 14px;background:var(--green);border:none;border-radius:999px;color:#fff;font-size:10px;font-weight:900;cursor:pointer;letter-spacing:.6px;text-transform:uppercase;transition:background .2s;grid-column:2;grid-row:1;justify-self:end}
+.complete-btn:hover{background:#40916c}
+.complete-btn:disabled{background:#555;cursor:default;opacity:.5}
+
+/* RIGHT: LEADERBOARD */
+.lb-panel{background:transparent;border-radius:0;padding:0;border:0}
+.lb-title{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--cream);text-align:center;margin-bottom:11px}
+.lbi{background:rgba(0,0,0,0.2);border-radius:7px;padding:7px 9px;margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.lbi.me{background:rgba(82,183,136,0.18);border:1px solid rgba(82,183,136,0.4)}
+.lbr{font-size:10px;font-weight:900;color:var(--gold);width:14px}
+.lbn{font-size:11px;font-weight:700;color:var(--cream);flex:1}
+.lbs{font-size:10px;font-weight:800;color:var(--muted)}
+/* FORUM */
+.forum{background:transparent;border-radius:0;padding:0;margin-top:14px}
+.ftitle{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--cream);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.fmsg{background:rgba(255,255,255,0.05);border-radius:7px;padding:7px 9px;margin-bottom:6px}
+.fu{font-size:9px;font-weight:800;color:var(--green);text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.ft{font-size:11px;color:rgba(240,230,200,0.75);line-height:1.5}
+.finput{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:7px;padding:6px 9px;color:rgba(240,230,200,0.6);font-size:11px;margin-top:7px;outline:none}
+.finput::placeholder{color:rgba(240,230,200,0.25)}
+/* STORY */
+.story{background:transparent;border-radius:0;padding:0;margin-top:14px}
+.stitle{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:9px}
+.scard{display:flex;align-items:center;gap:9px;padding:9px;background:rgba(255,255,255,0.04);border-radius:9px;cursor:pointer;transition:background .2s;margin-bottom:7px}
+.scard:hover{background:rgba(255,255,255,0.08)}
+.savatar{width:42px;height:42px;border-radius:50%;background:#2d6a4f;border:2px dashed var(--cream-dark);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sname{font-size:12px;font-weight:800;color:var(--cream)}
+.srole{font-size:10px;color:var(--green);font-weight:700;margin-top:1px}
+.squote{font-size:11px;color:var(--muted);line-height:1.5;margin-top:2px;font-style:italic}
+
+/* RIGHT COL: CONTEXT */
+.ctx-col{display:flex;flex-direction:column;gap:9px}
+.ctx{border-radius:11px;padding:12px;border:1px solid rgba(255,255,255,0.1)}
+.ctx-sme{background:rgba(139,69,19,0.6)}
+.ctx-ulb{background:rgba(21,101,192,0.55)}
+.ctx-pro{background:rgba(46,125,50,0.55)}
+.ctxlbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:rgba(240,230,200,0.65);margin-bottom:4px}
+.ctxtitle{font-size:13px;font-weight:800;color:var(--cream);margin-bottom:3px}
+.ctxbody{font-size:11px;color:rgba(240,230,200,0.85);line-height:1.6}
+.ctxstake{background:rgba(0,0,0,0.25);border-radius:7px;padding:7px 9px;margin-top:7px;font-size:11px;color:rgba(240,230,200,0.9);line-height:1.5}
+.ctxstake strong{color:var(--gold);display:block;font-size:9px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.psy{background:rgba(0,0,0,0.35);border-radius:10px;padding:10px;border:1px solid rgba(245,200,66,0.25)}
+.psylbl{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:var(--gold);margin-bottom:4px}
+.psybody{font-size:11px;color:rgba(240,230,200,0.8);line-height:1.5}
+.archip{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:9px;font-size:10px;font-weight:800;background:var(--cream);color:var(--dark)}
+
+/* for-persona visibility */
+.for-sme,.for-ulb,.for-pro{display:none}
+body.show-sme .for-sme{display:block}
+body.show-ulb .for-ulb{display:block}
+body.show-pro .for-pro{display:block}
+
+/* Completion flash */
+@keyframes flash{0%{opacity:1}50%{opacity:.4}100%{opacity:1}}
+.flash{animation:flash .4s 2}
+
+/* SUPPORT PANEL + RESPONSIVE HIERARCHY */
+.support-panel{background:rgba(18,42,28,0.92);border:1px solid rgba(240,230,200,0.1);border-radius:16px;padding:12px;min-height:580px;position:sticky;top:84px;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+.support-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.support-kicker{font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:1.2px;color:var(--green)}
+.support-title{font-size:14px;font-weight:900;color:var(--cream)}
+.support-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+.support-tab{border:1px solid rgba(240,230,200,0.14);background:rgba(255,255,255,0.05);color:rgba(240,230,200,0.68);border-radius:999px;padding:7px 8px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.45px;cursor:pointer;transition:all .2s}
+.support-tab:hover{color:var(--cream);border-color:rgba(240,230,200,0.36)}
+.support-tab.active{background:var(--cream);border-color:var(--cream);color:var(--dark)}
+.support-pane{display:none}
+.support-pane.active{display:block}
+.support-note{font-size:10px;line-height:1.5;color:rgba(240,230,200,.55);margin-bottom:10px}
+#support-badges .bg-title{color:var(--cream)}
+.lb-panel,.forum,.story,.ctx{animation:panelIn .18s ease-out}
+@keyframes panelIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+@media (max-width:1180px){
+  body{padding:12px}
+  .grid{grid-template-columns:210px minmax(0,1fr);gap:12px}
+  .support-panel{grid-column:1 / -1;position:static;min-height:0}
+  .support-tabs{grid-template-columns:repeat(4,1fr)}
+  .pw-panel{position:sticky;top:82px}
+}
+@media (max-width:820px){
+  .topnav{position:static;flex-wrap:wrap}
+  .nav-title{flex-basis:100%;order:2}
+  .grid{grid-template-columns:1fr}
+  .pw-panel{position:static;min-height:0}
+  .ptrack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}
+  .pnode{background:rgba(255,255,255,.04);border-radius:10px;padding:6px}
+  .pline{display:none}
+  .lesson{min-height:0}
+  .ltitle{font-size:21px}
+  .statrow,.appgrid{grid-template-columns:1fr}
+  .case-tree{grid-template-columns:1fr}
+  .case-map{order:-1}
+  .support-tabs{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  body{padding:8px}
+  .topnav>div:last-child{width:100%;display:grid!important;grid-template-columns:repeat(3,1fr)}
+  .p-btn{padding:7px 8px}
+  .tabbar{overflow-x:auto}
+  .tb{white-space:nowrap}
+  .dzone{grid-template-columns:1fr}
+  .dopts{grid-row:3}
+  .dopts{grid-template-columns:1fr}
+  .complete-btn{width:100%;min-width:0;grid-column:1;grid-row:2;justify-self:stretch}
+}
+</style>
+</head>
+<body class="show-sme">
+
+<!-- NAV -->
+<div class="topnav">
+  <div class="nav-logo">NPC</div>
+  <div class="nav-title">Energy Efficiency & Renewables — Gamified Course</div>
+  <div class="nav-xp" id="xpdisplay">⚡ 0 XP</div>
+  <div style="display:flex;gap:5px">
+    <button class="p-btn active" onclick="sp(this,'sme')">🏭 SME</button>
+    <button class="p-btn" onclick="sp(this,'ulb')">🏛️ ULB</button>
+    <button class="p-btn" onclick="sp(this,'pro')">🌱 Pro</button>
+  </div>
+</div>
+
+<!-- PROGRESS STRIP -->
+<div class="pstrip" id="pstrip"></div>
+
+<!-- GRID -->
+<div class="grid">
+
+  <!-- PATHWAY -->
+  <div class="pw-panel">
+    <div class="pw-hdr">
+      <div class="pw-title">Pathways</div>
+      <div class="lives">
+        <span class="heart" id="h1">❤️</span>
+        <span class="heart" id="h2">❤️</span>
+        <span class="heart" id="h3">❤️</span>
+      </div>
+    </div>
+    <div class="ucard">
+      <div class="avatar-hex">🧑</div>
+      <div class="uname">You</div>
+      <div class="ulvl" id="ulvl">LVL 1 · Beginner</div>
+      <div class="xpbar"><div class="xpfill" id="xpbar" style="width:0%"></div></div>
+      <div class="xptxt" id="xptxt">0 / 100 XP to next level</div>
+    </div>
+    <div class="ptrack" id="ptrack"></div>
+  </div>
+
+  <!-- LESSON CENTER -->
+  <div class="lesson" id="lesson">
+    <div class="ltop">
+      <div class="lkick" id="lkick"></div>
+      <div class="ltitle" id="ltitle"></div>
+      <div class="lmeta" id="lmeta"></div>
+    </div>
+    <div class="tabbar">
+      <button class="tb active" onclick="st(this,'learn')">📚 Learn</button>
+      <button class="tb" onclick="st(this,'casestudy')">🏭 Case Study</button>
+      <button class="tb" onclick="st(this,'resources')">📎 Resources</button>
+    </div>
+    <div class="dzone">
+      <div class="dprompt" id="dprompt"></div>
+      <div class="dopts" id="dopts"></div>
+      <button class="complete-btn" id="completebtn" onclick="completeModule()">✅ Complete Module — Earn Badge</button>
+    </div>
+    <div class="tpane active" id="pane-learn"></div>
+    <div class="tpane" id="pane-casestudy"></div>
+    <div class="tpane" id="pane-resources"></div>
+  </div>
+
+  <!-- SUPPORT PANEL -->
+  <div class="support-panel">
+    <div class="support-head">
+      <div>
+        <div class="support-kicker">Support</div>
+        <div class="support-title">Focus Panel</div>
+      </div>
+    </div>
+    <div class="support-tabs">
+      <button class="support-tab active" onclick="ss(this,'context')">Context</button>
+      <button class="support-tab" onclick="ss(this,'badges')">Badges</button>
+      <button class="support-tab" onclick="ss(this,'rank')">Rank</button>
+      <button class="support-tab" onclick="ss(this,'community')">Forum</button>
+    </div>
+    <div class="support-pane active" id="support-context">
+      <div class="support-note">Current learner lens, stakes, and decision profile for this module.</div>
+      <div class="ctx-col" id="ctx-col"></div>
+    </div>
+    <div class="support-pane" id="support-badges">
+      <div class="bg-panel">
+        <div class="bg-title">Badges</div>
+        <div id="badgelist"></div>
+      </div>
+    </div>
+    <div class="support-pane" id="support-rank">
+      <div class="lb-panel">
+        <div class="lb-title">🏆 Leaderboard</div>
+        <div class="lbi"><div class="lbr">1</div><div class="lbn">Ravi M.</div><div class="lbs" id="r1s">890 XP</div></div>
+        <div class="lbi"><div class="lbr">2</div><div class="lbn">Priya S.</div><div class="lbs">760 XP</div></div>
+        <div class="lbi"><div class="lbr">3</div><div class="lbn">Arjun K.</div><div class="lbs">680 XP</div></div>
+        <div class="lbi me"><div class="lbr">4</div><div class="lbn">You</div><div class="lbs" id="mexp">0 XP</div></div>
+        <div class="lbi"><div class="lbr">5</div><div class="lbn">Sneha T.</div><div class="lbs">310 XP</div></div>
+        <div class="lbi"><div class="lbr">6</div><div class="lbn">Vikram D.</div><div class="lbs">290 XP</div></div>
+      </div>
+    </div>
+    <div class="support-pane" id="support-community">
+      <div class="forum">
+        <div class="ftitle">Community Forum <span style="font-size:14px">💬</span></div>
+        <div id="forum-msgs"></div>
+        <input class="finput" placeholder="Ask the community…" />
+      </div>
+      <div class="story">
+        <div class="stitle">Featured Story · Learn from the Field</div>
+        <div id="story-cards"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end grid -->
+
+<script>
+// ─────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────
+const MODS = [
+  {
+    id:1, icon:'🌍', title:'Why Renewable Energy', short:'Why RE',
+    kick:'Module 1 · Why Renewable Energy',
+    meta:['⏱ 10 min','🗺️ Mapping activity','🎯 Decision'],
+    badge:{icon:'🌍',name:'Fossil-Free Thinker'},
+    learn:`
+      <div class="cc hi"><div class="clbl">The Big Question</div>
+      <div class="cbody">Our current energy supply relies on <strong>fossil fuels — coal, crude oil, and natural gas</strong> formed from fossilised remains over millions of years. They are finite, carbon-rich, and being consumed far faster than they can replenish.<br><br>
+      Renewable energy sources — solar, wind, hydro, biomass — are replenished naturally and produce little to no carbon. The shift is not optional. It's economical, environmental, and increasingly mandated.</div></div>
+      <div class="cc"><div class="clbl">Centralized vs. Distributed Generation</div>
+      <div class="cbody">India's grid was built on <strong>centralized generation</strong> — large power plants feeding electricity across long transmission lines. The future is <strong>distributed</strong>: smaller, local sources generating power closer to where it's consumed.<br><br>
+      Distributed RE reduces transmission losses, improves resilience, and enables communities and businesses to generate their own power.</div></div>
+      <div class="cc"><div class="clbl">India's RE Trajectory</div>
+      <div class="cbody">India's installed RE capacity crossed <strong>200 GW by 2024</strong>, up from near-zero in 2010. The national target: <strong>500 GW of non-fossil capacity by 2030.</strong><br><br>
+      Solar led the growth — from 0.16 GW (2010) to 34+ GW (2020) — driven by falling costs, government policy, and MNRE subsidies. Wind, hydro, and biomass make up the rest.</div>
+      <div class="statrow">
+        <div class="mstat"><div class="v">500 GW</div><div class="l">India's 2030 RE target</div></div>
+        <div class="mstat"><div class="v">200+ GW</div><div class="l">RE capacity as of 2024</div></div>
+        <div class="mstat"><div class="v">4th</div><div class="l">India's global RE rank</div></div>
+      </div></div>
+      <div class="cc"><div class="clbl">RE Career Landscape</div>
+      <div class="cbody">India's RE boom has created demand across: <strong>project development, EPC contracting, energy consulting, policy and regulation, research, and financing.</strong> NPC's energy courses are aligned to these career tracks — each module unlocks a different professional pathway.</div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 India's Energy Turning Point</div>
+      <div class="cstitle">From Fossil Dependence to RE Leadership</div>
+      <div class="cssub">National case · 2010–2024 · Ministry of Power / MNRE</div></div>
+      <div class="statrow">
+        <div class="mstat"><div class="v">0.16 GW</div><div class="l">Solar in 2010</div></div>
+        <div class="mstat"><div class="v">34+ GW</div><div class="l">Solar in 2020</div></div>
+        <div class="mstat"><div class="v">200×</div><div class="l">Growth in 10 years</div></div>
+      </div>
+      <div class="cc"><div class="clbl">What Drove It</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">Policy mandate</div><div class="tlb">National Solar Mission (2010) set targets and created policy certainty for investors.</div></div>
+        <div class="tli"><div class="tlt">Cost collapse</div><div class="tlb">Solar module prices fell 90% between 2010 and 2020. Wind costs halved. RE became cheaper than coal in most states.</div></div>
+        <div class="tli"><div class="tlt">MNRE subsidies</div><div class="tlb">30–90% capital subsidies made rooftop solar accessible to households, SMEs, and institutions.</div></div>
+        <div class="tli"><div class="tlt">Grid reliability pressure</div><div class="tlb">136M+ homes without reliable power in 2015. Distributed RE offered a faster solution than extending the grid.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Decision This Creates</div>
+      <div class="ibody">India's RE shift isn't just a government story. Every SME, every ULB, every young professional is entering a market where RE is the default. The question is no longer <em>whether</em> to engage with RE — it's <em>how.</em></div></div>`,
+    resources:`
+      <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:9px">Government Sources</div>
+      <a class="rcard" href="https://mnre.gov.in" target="_blank"><div class="ricon" style="background:#e3f2fd">🏛️</div><div><div class="rtitle">MNRE — Ministry of New & Renewable Energy <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">India's primary RE policy and scheme portal</div></div></a>
+      <a class="rcard" href="https://npcindia.gov.in" target="_blank"><div class="ricon" style="background:#e8f5e9">📋</div><div><div class="rtitle">NPC Energy Management Group <span class="rtag" style="background:#e8f5e9;color:#2e7d32">NPC</span></div><div class="rmeta">Pioneer of energy conservation in India since 1970s</div></div></a>
+      <div style="font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#888;margin:11px 0 9px">Career Pathways</div>
+      <a class="rcard" href="https://www.ireda.in" target="_blank"><div class="ricon" style="background:#fff3e0">💼</div><div><div class="rtitle">IREDA — Indian RE Development Agency <span class="rtag" style="background:#fff3e0;color:#e65c00">Careers</span></div><div class="rmeta">Key institution for RE financing careers in India</div></div></a>`,
+    decision:{prompt:'🎯 What is the single biggest barrier to India reaching 500 GW by 2030?',
+      opts:[{l:'A · Policy',t:'Inconsistent state-level policies and regulatory delays'},
+            {l:'B · Finance',t:'High cost of capital for RE projects in developing markets'},
+            {l:'C · Grid',t:'Transmission infrastructure can\'t absorb intermittent RE at scale'},
+            {l:'D · Land',t:'Land acquisition and community resistance to large RE installations'}]},
+    psycho:{a:'Policy-first thinker — you see governance as the root lever.',b:'Financial systems thinker — you follow the money.',c:'Technical systems thinker — you think in infrastructure.',d:'Community lens — you prioritise people over policy.'},
+    persona:{
+      sme:{title:'SME Owner, Manufacturing',body:'Your energy bill is a growing cost line. This module answers the question: why is RE now a business decision, not just an environmental one?',stake:'⚠️ Cost risk: Energy price volatility is a business risk. RE locks in your cost. That\'s the financial case.',impl:'✅ Implication: India\'s RE subsidies and falling costs mean the ROI case for your business is now stronger than it\'s ever been.'},
+      ulb:{title:'ULB/RLB Energy Officer',body:'Your municipality depends on a grid that\'s expensive and unreliable. This module gives you the national context for why distributed RE is now a policy priority.',stake:'⚠️ Funding risk: Central scheme funding is increasingly tied to RE adoption. Non-adopters miss out.',impl:'✅ Implication: Your district\'s RE potential — solar, wind, biomass — is quantifiable. This module helps you see it.'},
+      pro:{title:'Engineering Graduate',body:'The RE sector will add 1M+ jobs by 2030. This module maps the landscape you\'re entering — the technologies, the institutions, the career paths.',stake:'⚠️ Career risk: Generalist knowledge won\'t differentiate you. You need sector-specific literacy.',impl:'✅ Implication: Each module in this course unlocks a specific professional skill. Complete all 7 and you have a differentiated profile.'}
+    },
+    forum:[{u:'SME User',t:'The centralised vs distributed question really clicked for me — our estate could be self-sufficient on solar!'},
+           {u:'ULB User',t:'Didn\'t realise India was already 4th globally in RE. Changes how I think about local schemes.'},
+           {u:'Pro User',t:'Module 1 career section is exactly what I needed before my IREDA interview.'}],
+    stories:[{a:'👩‍💼',n:'Kavitha Nair',r:'RE Policy Analyst, MNRE',q:'"I started with an energy course, not an engineering degree. The policy landscape is where the real decisions are made."'},
+             {a:'👨‍🔧',n:'Deepak Sharma',r:'Solar Developer, Rajasthan',q:'"When costs fell below ₹2/unit, everything changed. Now every factory wants a rooftop system."'}]
+  },
+  {
+    id:2, icon:'⚡', title:'Energy Conservation & Efficiency', short:'Efficiency',
+    kick:'Module 2 · Energy Conservation & Efficiency',
+    meta:['⏱ 8 min','📊 Interactive','🏭 Case Study','🎯 Decision'],
+    badge:{icon:'⚡',name:'Efficiency Champion'},
+    learn:`
+      <div class="cc hi"><div class="clbl">The Core Principle</div>
+      <div class="cbody">Energy efficiency means <strong>using less energy to perform the same task</strong> — eliminating waste. It is the <strong>cheapest and most immediate</strong> path to reducing fossil fuel dependence — before adding a single watt of generation.<br><br>
+      Combined, efficiency and RE can reduce total global energy demand by <strong>up to 25% by 2030.</strong> Efficiency accounts for <strong>50–75% of those savings.</strong></div></div>
+      <div class="cc"><div class="clbl">India's Saving Potential to 2031</div>
+      <div class="cbody">Energy audits reveal up to <strong>40% savings in buildings</strong> through lighting, cooling, and ventilation — before any RE is added.
+      <div class="ebar-wrap" style="margin-top:10px">
+        <div class="erow"><div class="elbl"><span>Current baseline</span><span>100%</span></div><div class="ebar"><div class="efill" style="width:100%;background:#e74c3c"></div></div></div>
+        <div class="erow"><div class="elbl"><span>After efficiency upgrades</span><span>~60%</span></div><div class="ebar"><div class="efill" style="width:60%;background:#f39c12"></div></div></div>
+        <div class="erow"><div class="elbl"><span>After adding RE on top</span><span>~35%</span></div><div class="ebar"><div class="efill" style="width:35%;background:#27ae60"></div></div></div>
+      </div><div style="font-size:10px;color:#aaa;margin-top:3px">Source: Energy Conservation Act 2001 projections · BEE</div></div></div>
+      <div class="cc"><div class="clbl">Try It — Where Is Energy Going?</div>
+      <div class="cbody" style="margin-bottom:7px">Toggle appliances on/off. This is the first step of any energy audit.</div>
+      <div class="appgrid" id="apps2">
+        <div class="acard on" data-w="200" onclick="tog(this)"><div class="ai">💡</div><div class="an">Old lighting</div><div class="aw">200W</div></div>
+        <div class="acard on" data-w="1500" onclick="tog(this)"><div class="ai">❄️</div><div class="an">AC unit</div><div class="aw">1500W</div></div>
+        <div class="acard on" data-w="800" onclick="tog(this)"><div class="ai">🏭</div><div class="an">Old motor</div><div class="aw">800W</div></div>
+        <div class="acard" data-w="18" onclick="tog(this)"><div class="ai">💡</div><div class="an">LED upgrade</div><div class="aw">18W</div></div>
+        <div class="acard" data-w="1100" onclick="tog(this)"><div class="ai">❄️</div><div class="an">5-star AC</div><div class="aw">1100W</div></div>
+        <div class="acard" data-w="600" onclick="tog(this)"><div class="ai">⚙️</div><div class="an">BEE motor</div><div class="aw">600W</div></div>
+      </div>
+      <div class="atotal">Running at <strong id="tw2">2500</strong>W — <span id="em2" style="color:rgba(240,230,200,0.6)">Switch to efficient appliances</span></div></div>
+      <div class="cc"><div class="clbl">Regulatory Framework — BEE</div>
+      <div class="cbody">The <strong>Energy Conservation Act 2001</strong> created the Bureau of Energy Efficiency (BEE):<br>
+      <ul style="margin:8px 0 0 16px;line-height:1.9;font-size:12px;color:#444">
+        <li>Appliance standards and star labelling (1–5 stars)</li>
+        <li>Energy norms for energy-intensive industries</li>
+        <li>Energy Conservation Building Code (ECBC)</li>
+        <li>Certified Energy Managers and Auditors programme</li>
+      </ul></div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 BEE SME Programme · Verified Case Study</div>
+      <div class="cstitle">Surat Textile Cluster Energy Conservation</div>
+      <div class="cssub">Surat, Gujarat · Fabric processing · BEE Certified</div></div>
+      <div class="statrow">
+        <div class="mstat"><div class="v">25.7%</div><div class="l">Energy reduction from baseline</div></div>
+        <div class="mstat"><div class="v">₹2.18Cr</div><div class="l">Annual monetary savings</div></div>
+        <div class="mstat"><div class="v">0</div><div class="l">Solar panels needed</div></div>
+      </div>
+      <div class="cc"><div class="clbl">What Happened</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">BEE Baseline Audit</div><div class="tlb">Found factory consuming 11–20% above BEE textile benchmark. Culprits: old motors, uninsulated steam lines, inefficient lighting.</div></div>
+        <div class="tli"><div class="tlt">Interventions</div><div class="tlb">Motor upgrades to BEE-rated units. 800ft steam pipe insulation. Automated air-intake controls. LED replacement.</div></div>
+        <div class="tli"><div class="tlt">Verified Results</div><div class="tlb">31.2 lakh kWh/year saved. ₹2.18Cr annual savings. No generation added. Pure efficiency gain.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Module 2 Lesson, Proved</div>
+      <div class="ibody"><strong>₹2.18 crore saved before a single solar panel was installed.</strong> If they'd gone solar first on their wasteful baseline, they'd have massively oversized the system — and wasted capital.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://beeindia.gov.in" target="_blank"><div class="ricon" style="background:#e3f2fd">📋</div><div><div class="rtitle">Bureau of Energy Efficiency — BEE India <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">Energy Conservation Act, star ratings, auditor database</div></div></a>
+      <a class="rcard" href="https://udit.beeindia.gov.in/sme-programme/" target="_blank"><div class="ricon" style="background:#e8f5e9">📊</div><div><div class="rtitle">BEE SME Energy Efficiency Programme <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">Urja Dakshata · SME audit database and resources</div></div></a>
+      <a class="rcard" href="https://udit.beeindia.gov.in/wp-content/uploads/2024/02/Impact-Assessment-Report-2021-22-1.pdf" target="_blank"><div class="ricon" style="background:#fff3e0">📈</div><div><div class="rtitle">BEE Impact Assessment Report 2021–22 <span class="rtag" style="background:#fff3e0;color:#e65c00">Report</span></div><div class="rmeta">Sector-wise energy savings data across India</div></div></a>`,
+    decision:{prompt:'🎯 You have ₹5 lakhs. What do you do first?',
+      opts:[{l:'A · Audit first',t:'BEE energy audit + efficiency upgrades before any solar spend'},
+            {l:'B · Solar first',t:'Install rooftop solar — offset rising bills immediately'},
+            {l:'C · Both together',t:'Split budget: efficiency improvements + smaller solar system'}]},
+    psycho:{a:'Systems thinker — you optimise the whole before adding to it.',b:'Pragmatist — fast visible action over diagnostic work.',c:'Economist — maximise parallel returns within budget.'},
+    persona:{
+      sme:{title:'Textile Factory, Surat',body:'Bills up 35% in 24 months. Owner approved ₹5L. You need a plan by Friday.',stake:'⚠️ Skip the audit and you\'ll oversize solar by 25–30%. That\'s ₹75,000+ in panels you didn\'t need.',impl:'✅ A BEE audit could reveal 25–40% savings through motors, lighting, HVAC — before spending a rupee on generation.'},
+      ulb:{title:'Municipal Officer, Rajasthan',body:'47 buildings, ₹2.4Cr annual electricity spend. State pushing BEE compliance by 2025.',stake:'⚠️ Non-ECBC-compliant buildings lose central scheme funding.',impl:'✅ Audit could free up ₹96L/year — and create the baseline data to apply for any RE scheme.'},
+      pro:{title:'Engineering Graduate',body:'BEE-firm interview next week. You\'ll be asked to justify efficiency-first to a solar-hungry client.',stake:'⚠️ Can\'t back it with numbers? You fail the technical round.',impl:'✅ Efficiency-first is the most important conceptual insight in RE consulting. Get it wrong and every recommendation is wrong.'}
+    },
+    forum:[{u:'SME User',t:'The Surat case study finally convinced me. I booked a BEE auditor last week.'},
+           {u:'ULB User',t:'40% savings in buildings — that\'s the number I\'m using in my next proposal to the commissioner.'},
+           {u:'Pro User',t:'Every interview I\'ve had asks this. Efficiency first. Always.'}],
+    stories:[{a:'👩‍🔬',n:'Meena Iyer',r:'BEE Energy Auditor, Chennai',q:'"Every factory I audit thinks they need solar. In 8 years I\'ve never started there."'},
+             {a:'👨‍💼',n:'Ramesh Gupta',r:'Municipal Energy Officer, Jaipur',q:'"Our ECBC audit unlocked ₹2Cr in central funding we didn\'t know existed."'}]
+  },
+  {
+    id:3, icon:'🔌', title:'Basis of Electricity', short:'Electricity',
+    kick:'Module 3 · Basis of Electricity',
+    meta:['⏱ 9 min','🔢 Calculator','🎯 Vendor challenge'],
+    badge:{icon:'🔌',name:'Grid Whisperer'},
+    learn:`
+      <div class="cc hi"><div class="clbl">Why This Matters</div>
+      <div class="cbody">You don't need to be an engineer. But if you can't distinguish <strong>kW from kWh</strong> or read a power bill, vendors will overcharge you and you won't know. This module gives you the numeracy to challenge any solar quote.</div></div>
+      <div class="cc"><div class="clbl">Voltage, Current, Power</div>
+      <div class="cbody"><strong>Voltage (V)</strong> — the pressure that drives electricity through a circuit. Measured in Volts.<br><strong>Current (I)</strong> — the flow of electrons. Measured in Amperes (Amps).<br><strong>Power (W)</strong> — the rate of energy use. <em>Power = Voltage × Current.</em> Measured in Watts.<br><strong>Energy (kWh)</strong> — power used over time. A 1000W appliance running for 1 hour uses 1 kWh. <em>This is what your bill charges you for.</em></div></div>
+      <div class="cc"><div class="clbl">AC vs DC — Why It Matters for Solar</div>
+      <div class="cbody"><strong>DC (Direct Current)</strong> — flows in one direction. Solar panels produce DC.<br><strong>AC (Alternating Current)</strong> — reverses direction sinusoidally. India's grid runs on AC (230V, 50Hz).<br><br>An <strong>inverter</strong> converts the DC from your solar panels to AC for household use. This is why every solar system needs one — and why inverter quality matters.</div></div>
+      <div class="cc"><div class="clbl">Net Metering — The Grid Relationship</div>
+      <div class="cbody">Net metering allows on-grid solar owners to feed <strong>excess electricity back to the grid</strong>, running their meter backwards. You only pay for net consumption.<br><br>This is the financial foundation of rooftop solar ROI in India. Without net metering policy, the economics change significantly.</div></div>
+      <div class="cc"><div class="clbl">System Sizing — The Key Calculation</div>
+      <div class="cbody">Monthly consumption (units) ÷ 30 days ÷ solar hours per day = <strong>kW system size needed.</strong><br><br>Example: 800 units/month ÷ 30 ÷ 5 solar hours = <strong>5.3 kW system.</strong><br><br>A vendor quoting 5kW for this load is correct. 8kW would be oversized — and overpriced.</div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 Scenario — Vendor Challenge</div>
+      <div class="cstitle">Is This Solar Quote Right?</div>
+      <div class="cssub">Practical sizing exercise · Module 3 skills in action</div></div>
+      <div class="cc"><div class="clbl">The Situation</div>
+      <div class="cbody">You're the operations manager of a garment factory in Tirupur, Tamil Nadu. A solar vendor presents a quote for a <strong>12kW rooftop system at ₹7.2 lakhs.</strong><br><br>Your electricity bills for the last 3 months: 1,100 units, 980 units, 1,050 units.<br>Your location: Tamil Nadu (average 5.5 solar hours/day).</div></div>
+      <div class="cc"><div class="clbl">The Calculation</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">Step 1: Monthly average</div><div class="tlb">(1100 + 980 + 1050) ÷ 3 = 1,043 units/month</div></div>
+        <div class="tli"><div class="tlt">Step 2: Daily average</div><div class="tlb">1,043 ÷ 30 = 34.8 kWh/day</div></div>
+        <div class="tli"><div class="tlt">Step 3: System size</div><div class="tlb">34.8 ÷ 5.5 solar hours = <strong>6.3 kW needed</strong></div></div>
+        <div class="tli"><div class="tlt">Vendor quoted: 12kW</div><div class="tlb">That's almost <strong>double</strong> what you need. At ₹60,000/kW, you'd overpay by ₹3.4 lakhs.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 What Module 3 Just Did</div>
+      <div class="ibody">A 15-minute calculation saved ₹3.4 lakhs. This is why electricity basics matter — not for the theory, but for the negotiation it enables.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://beeindia.gov.in/content/accredited-energy-auditors" target="_blank"><div class="ricon" style="background:#e8f5e9">👷</div><div><div class="rtitle">Find a BEE-Accredited Energy Auditor <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">Official list of certified auditors by state</div></div></a>
+      <a class="rcard" href="https://udit.beeindia.gov.in/bee-star-rated-buildings/" target="_blank"><div class="ricon" style="background:#fff3e0">🔍</div><div><div class="rtitle">BEE Star-Rated Buildings Database <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">Search BEE-certified buildings across India</div></div></a>`,
+    decision:{prompt:'🎯 The vendor quoted 12kW for your 1,043-unit/month factory. What do you do?',
+      opts:[{l:'A · Counter-quote',t:'Use your calculation — tell them you need 6.3kW and ask for a revised quote'},
+            {l:'B · Accept it',t:'Bigger system = more savings, so the 12kW is fine'},
+            {l:'C · Get 3 quotes',t:'Get two more vendors without sharing your calculation first'}]},
+    psycho:{a:'Informed negotiator — you use data as leverage.',b:'Passive buyer — oversizing costs you now and in maintenance.',c:'Market researcher — smart, but share your numbers after you have all three quotes.'},
+    persona:{
+      sme:{title:'Factory Manager, Tirupur',body:'You\'re about to sign a solar contract. This module gives you the tools to verify the quote before you do.',stake:'⚠️ Signing without calculating: common. Costly. Avoidable.',impl:'✅ 15 minutes of M3 arithmetic saved ₹3.4 lakhs in our case study. Apply the same to your quote.'},
+      ulb:{title:'Municipal Procurement Officer',body:'Your municipality is evaluating solar for 5 government buildings. Each vendor will present different system sizes.',stake:'⚠️ Without sizing knowledge, you can\'t evaluate competing proposals.',impl:'✅ The kWh calculation is the same for a school, a hospital, or a pumping station.'},
+      pro:{title:'Engineering Graduate',body:'Every RE consulting role will ask you to size systems and read data sheets. This is the technical foundation.',stake:'⚠️ Getting sizing wrong in a client proposal is career-damaging.',impl:'✅ Master this calculation and you\'re more useful in a client meeting than most junior hires.'}
+    },
+    forum:[{u:'SME User',t:'Used the sizing formula on my vendor quote — they were oversizing by 40%. Got a ₹1.8L discount.'},
+           {u:'ULB User',t:'The AC/DC explanation finally made inverters make sense to me.'},
+           {u:'Pro User',t:'Net metering policy varies by state — worth knowing the rules in your target market.'}],
+    stories:[{a:'⚡',n:'Suresh Balan',r:'Solar EPC Engineer, Tamil Nadu',q:'"I\'ve seen clients pay for 10kW when they needed 6. Always calculate before you sign."'},
+             {a:'📊',n:'Anita Desai',r:'Energy Consultant, Pune',q:'"Net metering is the hinge of every rooftop solar business case. Understand it first."'}]
+  },
+  {
+    id:4, icon:'☀️', title:'Solar Electricity', short:'Solar',
+    kick:'Module 4 · Solar Electricity',
+    meta:['⏱ 11 min','☀️ System designer','🎯 Decision'],
+    badge:{icon:'☀️',name:'Sun Chaser'},
+    learn:`
+      <div class="cc hi"><div class="clbl">Why Solar — The Numbers</div>
+      <div class="cbody">Solar energy is the most abundant resource on earth — <strong>173,000 terawatts</strong> strike the earth continuously, more than 10,000× the world's total energy use. Solar PV systems work reliably for <strong>20+ years</strong> with minimal maintenance. System costs have fallen <strong>90%</strong> since 2010.</div></div>
+      <div class="cc"><div class="clbl">India's Solar Trajectory</div>
+      <div class="cbody">India's solar installed capacity: <strong>0.16 GW (2010) → 34 GW (2020) → 100+ GW (2024).</strong><br>Target: <strong>500 GW by 2030</strong> including 40 GW from rooftop solar.<br><br>Government of India sanctioned <strong>₹5,000 crore for solar subsidies</strong> through MNRE.</div>
+      <div class="statrow" style="margin-top:10px">
+        <div class="mstat"><div class="v">90%</div><div class="l">Cost fall since 2010</div></div>
+        <div class="mstat"><div class="v">30–90%</div><div class="l">MNRE capital subsidy</div></div>
+        <div class="mstat"><div class="v">20+ yr</div><div class="l">System lifespan</div></div>
+      </div></div>
+      <div class="cc"><div class="clbl">On-Grid vs. Off-Grid Solar PV</div>
+      <div class="cbody"><strong>On-Grid (Grid-tied):</strong> Connected to the national grid. Uses net metering — exports surplus, draws from grid when needed. No batteries required. Best for urban areas with reliable grid.<br><br><strong>Off-Grid:</strong> Fully independent — requires battery storage. Best for remote areas without reliable grid access. Higher upfront cost but complete energy independence.<br><br><strong>Hybrid:</strong> Grid-connected with battery backup. Best of both worlds — resilience + net metering.</div></div>
+      <div class="cc"><div class="clbl">MNRE Subsidies (from curriculum)</div>
+      <div class="cbody"><strong>90%</strong> subsidy on Solar Water Pumping Systems for farmers.<br><strong>70%</strong> for hill states: Himachal Pradesh, Uttarakhand, J&K.<br><strong>30%</strong> for all other states across India.<br><br>These subsidies are applied to benchmark capital cost as notified by MNRE.</div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 NPC Campus, New Delhi — On-Grid Solar PV Plant</div>
+      <div class="cstitle">NPC's Own Rooftop Solar Installation</div>
+      <div class="cssub">New Delhi · Government institutional building · On-grid system</div></div>
+      <div class="cc"><div class="clbl">The Project</div>
+      <div class="cbody">NPC installed a rooftop solar PV plant at its own headquarters in New Delhi — a live demonstration of the principles taught in this course. The system is on-grid, with net metering to the BSES Delhi grid.<br><br>The plant is used as a working case study for NPC's energy courses, allowing learners to see real performance data, maintenance requirements, and financial returns from an institutional installation.</div></div>
+      <div class="cc"><div class="clbl">What It Demonstrates</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">On-grid configuration</div><div class="tlb">Panels → inverter → building consumption → surplus to grid via net metering.</div></div>
+        <div class="tli"><div class="tlt">Minimal maintenance</div><div class="tlb">PV systems require very low maintenance — periodic panel cleaning, annual inverter checks.</div></div>
+        <div class="tli"><div class="tlt">CO₂ reduction</div><div class="tlb">Direct displacement of coal-based grid electricity with zero-emission solar generation.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Institutional Case</div>
+      <div class="ibody">Government buildings are major electricity consumers. NPC's own plant models what's possible for every municipal building, school, and hospital in India. The decision is the same: on-grid, off-grid, or hybrid — and the right answer depends on grid reliability and load profile.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://mnre.gov.in" target="_blank"><div class="ricon" style="background:#fff8e1">☀️</div><div><div class="rtitle">MNRE — Solar Schemes and Subsidies <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">Current subsidy rates, rooftop solar portal</div></div></a>
+      <a class="rcard" href="https://solarrooftop.gov.in" target="_blank"><div class="ricon" style="background:#fff3e0">🏠</div><div><div class="rtitle">National Solar Rooftop Portal <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">Apply for rooftop solar, track installations, find vendors</div></div></a>`,
+    decision:{prompt:'🎯 A school in UP needs solar. It has grid connection but frequent outages (6+ hrs/day). What do you recommend?',
+      opts:[{l:'A · On-grid',t:'On-grid system with net metering — lowest cost, uses existing grid'},
+            {l:'B · Off-grid',t:'Off-grid with battery storage — full independence from unreliable grid'},
+            {l:'C · Hybrid',t:'Hybrid system — grid-connected with battery backup for outages'}]},
+    psycho:{a:'Cost optimiser — correct if outages are short and grid is mostly reliable.',b:'Resilience maximiser — right priority for a school, but higher cost.',c:'Balanced systems thinker — hybrid is the correct answer for frequent, long outages.'},
+    persona:{
+      sme:{title:'SME Owner — Rooftop Decision',body:'Your factory has reliable grid supply. The question is whether to go on-grid (net metering) or hybrid (backup for production continuity).',stake:'⚠️ Production stoppages from outages are more expensive than battery backup costs.',impl:'✅ MNRE\'s 30% subsidy applies to your system. Calculate payback with and without battery first.'},
+      ulb:{title:'ULB — Municipal Building Solar',body:'47 buildings. Different profiles: schools, offices, pump stations. Not all should use the same system type.',stake:'⚠️ One-size-fits-all procurement is a procurement failure.',impl:'✅ Schools and hospitals → hybrid. Offices → on-grid. Pump stations → off-grid or hybrid depending on grid reliability.'},
+      pro:{title:'RE Consultant — Client Advisory',body:'Your client wants "solar" but hasn\'t specified the system type. This module gives you the framework to recommend correctly.',stake:'⚠️ Recommending the wrong system type is a career-damaging mistake.',impl:'✅ The on-grid/off-grid/hybrid decision is the first question in any solar advisory engagement.'}
+    },
+    forum:[{u:'SME User',t:'Applied for the 30% subsidy through the MNRE portal — process was smoother than expected.'},
+           {u:'ULB User',t:'We\'re going hybrid for the district hospital. Can\'t afford outages there.'},
+           {u:'Pro User',t:'The NPC case study is useful for institutional pitches — shows a real government installation.'}],
+    stories:[{a:'☀️',n:'Ritu Menon',r:'Solar Project Developer, Gujarat',q:'"The subsidy landscape changes often. Always check the MNRE portal before quoting a client — the numbers in old presentations are outdated."'},
+             {a:'🏛️',n:'Anil Verma',r:'Rooftop Solar Officer, MNRE',q:'"India\'s 40 GW rooftop target needs institutional adoption — every government building that goes solar moves the needle."'}]
+  },
+  {
+    id:5, icon:'💨', title:'Wind Energy', short:'Wind',
+    kick:'Module 5 · Wind Energy',
+    meta:['⏱ 9 min','🗺️ Site assessment','🎯 Decision'],
+    badge:{icon:'💨',name:'Wind Rider'},
+    learn:`
+      <div class="cc hi"><div class="clbl">Why Wind</div>
+      <div class="cbody">Wind is a clean, free, and readily available renewable energy source. Wind energy is the <strong>cheapest electricity source over a 20-year project lifetime</strong> — lower O&M costs, no fuel cost, and low gestation period. It's the fastest-track power project in terms of deployment speed.</div></div>
+      <div class="cc"><div class="clbl">How It Works</div>
+      <div class="cbody">Wind turns turbine blades → blades spin the main shaft → gearbox transfers rotation to the generator → generator converts mechanical energy to electricity → transformer adjusts voltage for grid connection.<br><br><strong>Key types of wind turbines:</strong><br>
+      <ul style="margin:7px 0 0 16px;line-height:1.9;font-size:12px;color:#444">
+        <li>Horizontal Axis Wind Turbines (HAWT) — most common, highest efficiency</li>
+        <li>Vertical Axis Wind Turbines (VAWT) — suitable for lower wind speeds, urban settings</li>
+        <li>Offshore turbines — higher, steadier winds; higher installation cost</li>
+      </ul></div></div>
+      <div class="cc"><div class="clbl">India's Wind Landscape</div>
+      <div class="cbody">India is the <strong>4th largest wind energy producer globally.</strong> Tamil Nadu, Rajasthan, Gujarat, Maharashtra, and Karnataka are the highest-potential states. The coastal plains and elevated terrain of the Western Ghats are the primary wind corridors.<br><br>India's wind capacity target: <strong>140 GW by 2030.</strong></div>
+      <div class="statrow" style="margin-top:10px">
+        <div class="mstat"><div class="v">4th</div><div class="l">Global wind energy rank</div></div>
+        <div class="mstat"><div class="v">140 GW</div><div class="l">India 2030 target</div></div>
+        <div class="mstat"><div class="v">20 yr</div><div class="l">Lowest LCOE period</div></div>
+      </div></div>
+      <div class="cc"><div class="clbl">Challenges</div>
+      <div class="cbody"><strong>Grid integration:</strong> Wind is intermittent — output varies by season and time of day. Requires grid flexibility or storage.<br><strong>Land use:</strong> Large wind farms require significant land or sea area.<br><strong>Noise and visual impact:</strong> Relevant for siting near communities.<br><strong>Bird/bat mortality:</strong> Siting decisions must account for migratory routes.</div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 Tamil Nadu Wind Corridor — India's First Wind Success</div>
+      <div class="cstitle">How India Built Its Wind Industry</div>
+      <div class="cssub">Tamil Nadu · Coastal and elevated terrain · 1990s–present</div></div>
+      <div class="cc"><div class="clbl">The Story</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">1990s — Pioneer installations</div><div class="tlb">Tamil Nadu's Kanyakumari and Coimbatore districts saw India's first utility-scale wind farms, exploiting consistent coastal winds from two converging oceans.</div></div>
+        <div class="tli"><div class="tlt">Policy-led growth</div><div class="tlb">Accelerated Depreciation benefits and Feed-in Tariffs drove private investment. Tamil Nadu became India's wind capital.</div></div>
+        <div class="tli"><div class="tlt">Lessons learned</div><div class="tlb">Grid evacuation infrastructure lagged behind capacity addition — curtailment became a problem. Grid-first planning is now standard.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Siting Lesson</div>
+      <div class="ibody">Wind energy success is 50% resource (where does the wind blow?) and 50% infrastructure (can you get the power to where it's needed?). Both questions must be answered before a project is viable.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://niwe.res.in" target="_blank"><div class="ricon" style="background:#e3f2fd">💨</div><div><div class="rtitle">NIWE — National Institute of Wind Energy <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">India wind resource atlas, site assessment tools</div></div></a>
+      <a class="rcard" href="https://mnre.gov.in/wind" target="_blank"><div class="ricon" style="background:#e8f5e9">📊</div><div><div class="rtitle">MNRE Wind Energy Portal <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">Policy, targets, and wind capacity data</div></div></a>`,
+    decision:{prompt:'🎯 A village panchayat on a coastal plain (Andhra Pradesh) has 50 acres of unused land. A wind developer offers a 25-year lease. What questions do you ask first?',
+      opts:[{l:'A · Revenue terms',t:'What is the lease rate and community power supply arrangement?'},
+            {l:'B · Technical fit',t:'What wind speed data supports this site\'s viability?'},
+            {l:'C · Grid connection',t:'How far is the nearest grid substation and who bears connection costs?'}]},
+    psycho:{a:'Financial negotiator — right concern, but ask B and C first or you\'re negotiating blind.',b:'Technical evaluator — correct first step. No point negotiating terms for a non-viable site.',c:'Infrastructure thinker — grid distance is often the deal-killer. Critical to ask early.'},
+    persona:{
+      sme:{title:'Industrial Estate, Coastal AP',body:'Your estate is 3km from a proposed wind site. The developer offers preferential power purchase.',stake:'⚠️ Preferential power agreements need grid capacity to be real. Ask about evacuation first.',impl:'✅ If the grid connection is viable, wind power at below-grid tariff could lock in energy costs for 25 years.'},
+      ulb:{title:'Gram Panchayat, Andhra Pradesh',body:'Wind developer wants your land. Your community wants free power. How do you negotiate?',stake:'⚠️ Early signers often get worse terms. Wait, calculate, then negotiate with data.',impl:'✅ Benchmark: community power supply + land lease fee + local employment commitments. Get all three in writing.'},
+      pro:{title:'Wind Project Evaluator',body:'You\'re assessing wind site viability for a developer client. What\'s your checklist?',stake:'⚠️ Missing any of: wind resource, grid distance, land title, environmental clearance = project failure.',impl:'✅ NIWE\'s wind resource atlas is your first tool. CERC regulations govern tariffs. Know both.'}
+    },
+    forum:[{u:'ULB User',t:'Our panchayat is in a wind corridor but the grid is 8km away. The developer said they\'d build the line — how do we verify that commitment?'},
+           {u:'Pro User',t:'NIWE\'s online wind resource tool is free and surprisingly detailed for site pre-assessment.'},
+           {u:'SME User',t:'Our estate signed a wind PPA last year — energy cost dropped 18%. Worth the 2-year negotiation.'}],
+    stories:[{a:'💨',n:'Venu Krishnamurthy',r:'Wind Project Developer, Tamil Nadu',q:'"The first question I ask at any new site: what\'s the P50 wind speed? If that number isn\'t there, I don\'t proceed."'},
+             {a:'🤝',n:'Lakshmi Patel',r:'Panchayat President, Gujarat',q:'"We negotiated free streetlighting for 200 homes into our wind lease. The developer agreed because the land was strategically important to them."'}]
+  },
+  {
+    id:6, icon:'💧', title:'Hydro Power Plant', short:'Hydro',
+    kick:'Module 6 · Hydro Power Plant',
+    meta:['⏱ 9 min','💧 Feasibility tool','🎯 Decision'],
+    badge:{icon:'💧',name:'Flow Master'},
+    learn:`
+      <div class="cc hi"><div class="clbl">What Is Hydropower</div>
+      <div class="cbody">Hydroelectric generation uses the energy in nature's water cycle — indirect solar energy in the form of falling water. Water collects, runs off following the path of least resistance, and as it flows it contains <strong>kinetic energy</strong> that can be converted to electricity.<br><br>Hydropower is the <strong>oldest renewable electricity source</strong> and still the largest contributor to global RE generation.</div></div>
+      <div class="cc"><div class="clbl">Scale Classification</div>
+      <div class="cbody">
+      <ul style="list-style:none;font-size:12px;color:#333;line-height:2">
+        <li><strong>Pico hydro</strong> — &lt; 5kW · Single household or small community</li>
+        <li><strong>Micro hydro</strong> — &lt; 100kW · Village or small industrial use</li>
+        <li><strong>Mini hydro</strong> — &lt; 1MW · Small town or estate</li>
+        <li><strong>Small hydro</strong> — &lt; 10MW · Large industrial or grid-connected</li>
+        <li><strong>Large hydro</strong> — &gt; 10MW · Utility-scale, dam-based</li>
+      </ul><br>
+      India's biggest opportunity for new development is in <strong>small, micro, and pico</strong> — the locations for large hydro are mostly identified.</div></div>
+      <div class="cc"><div class="clbl">India's Hydro Landscape</div>
+      <div class="cbody">India's installed hydroelectric capacity: <strong>46,000 MW</strong> (12.3% of total utility generation) as of March 2020. Total potential: <strong>148,700 MW</strong> — meaning <strong>only 31% of potential is tapped.</strong><br><br>Key states: Himachal Pradesh, Uttarakhand, Arunachal Pradesh, Jammu & Kashmir, Sikkim.</div>
+      <div class="statrow" style="margin-top:10px">
+        <div class="mstat"><div class="v">46 GW</div><div class="l">Installed capacity (2020)</div></div>
+        <div class="mstat"><div class="v">148 GW</div><div class="l">Total potential</div></div>
+        <div class="mstat"><div class="v">69%</div><div class="l">Untapped potential</div></div>
+      </div></div>
+      <div class="cc"><div class="clbl">Key Barriers (from curriculum)</div>
+      <div class="cbody"><strong>Environmental clearances:</strong> River-based projects require extensive approvals.<br><strong>Geological risks:</strong> Mountain terrain makes construction expensive and risky.<br><strong>Displacement and resettlement:</strong> Large hydro projects have historically displaced communities.<br><strong>Seasonal variation:</strong> Monsoon-dependent rivers have low dry-season output.</div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 Micro Hydro · Run-of-River · Himachal Pradesh</div>
+      <div class="cstitle">Small Hydro for Mountain Communities</div>
+      <div class="cssub">HP · Run-of-river · 200kW installation · 0 displacement</div></div>
+      <div class="cc"><div class="clbl">The Model</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">Run-of-river design</div><div class="tlb">No dam, no reservoir. Water is diverted temporarily through a channel, passes through the turbine, and is returned to the river unchanged. Zero displacement, minimal environmental impact.</div></div>
+        <div class="tli"><div class="tlt">Community ownership model</div><div class="tlb">Several HP villages own micro-hydro plants outright — built with state government support. Revenue from electricity sales funds village development.</div></div>
+        <div class="tli"><div class="tlt">Seasonal planning</div><div class="tlb">Plants produce 80% capacity in monsoon, 40% in peak summer (glacial melt), 25% in winter. Diesel backup for winter gap — but still net-positive economics.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Scale Lesson</div>
+      <div class="ibody">The 148 GW untapped hydro potential in India is mostly <strong>not big dams.</strong> It's thousands of micro and mini plants on small rivers, streams, and irrigation canals — accessible to communities, industries, and local governments. The opportunity is distributed.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://cea.nic.in" target="_blank"><div class="ricon" style="background:#e3f2fd">💧</div><div><div class="rtitle">Central Electricity Authority — Hydro Data <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">India hydro capacity, potential assessment, policy</div></div></a>
+      <a class="rcard" href="https://mnre.gov.in/small-hydro" target="_blank"><div class="ricon" style="background:#e8f5e9">🏔️</div><div><div class="rtitle">MNRE Small Hydro Programme <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">Schemes, incentives, and project support for small hydro</div></div></a>`,
+    decision:{prompt:'🎯 A perennial river (flow: 2 m³/s, head: 15m) runs 2km from your industrial estate (peak load: 150kW). Is a micro-hydro plant viable?',
+      opts:[{l:'A · Viable — build it',t:'Power = 9.81 × 2 × 15 × 0.85 ≈ 250kW. Exceeds your load. Viable.'},
+            {l:'B · Not viable',t:'2km pipe distance makes civil costs too high for this scale'},
+            {l:'C · Need more data',t:'Seasonal flow variation data needed before any viability call'}]},
+    psycho:{a:'Quantitative thinker — correct calculation, and 250kW > 150kW load means a surplus to sell.',b:'Cost-conservative — valid concern but solvable. The capacity makes it worth investigating.',c:'Due-diligence thinker — correct. Seasonal data is essential for any hydro feasibility study.'},
+    persona:{
+      sme:{title:'Industrial Estate, River Proximity',body:'You have a perennial river nearby. The question is whether the capital cost of a micro-hydro plant is justified by 30 years of free power.',stake:'⚠️ Civil costs (penstock, powerhouse) are the largest variable. Get a quote before committing.',impl:'✅ If viable, micro-hydro has the lowest LCOE of any RE source over 30 years.'},
+      ulb:{title:'District Official, Hilly Terrain',body:'Your district has multiple small streams. Micro-hydro could electrify off-grid villages at lower cost than grid extension.',stake:'⚠️ Seasonal variation means backup is always needed. Budget for it.',impl:'✅ MNRE\'s small hydro programme offers capital subsidies and DPR support for qualifying projects.'},
+      pro:{title:'RE Analyst — Feasibility Assessment',body:'Client has a river, wants to know if hydro is viable. What\'s your assessment framework?',stake:'⚠️ Missing seasonal flow data is the most common mistake in small hydro pre-feasibility.',impl:'✅ Power = ρgQHη (density × gravity × flow × head × efficiency). Know this formula before any hydro engagement.'}
+    },
+    forum:[{u:'ULB User',t:'Found 3 streams in our district that could support pico hydro. Starting DPR process with MNRE support.'},
+           {u:'SME User',t:'The run-of-river model is what convinced our management — no dam, no displacement, no controversy.'},
+           {u:'Pro User',t:'CEA\'s database has good historical flow data for most rivers. Start there for any feasibility.'}],
+    stories:[{a:'💧',n:'Dr. Vijay Rajan',r:'Small Hydro Specialist, Uttarakhand',q:'"India has 50,000+ streams that could support pico or micro hydro. We\'ve built on maybe 300 of them. The opportunity is enormous."'},
+             {a:'🏔️',n:'Rekha Thakur',r:'Village Pradhan, Himachal Pradesh',q:'"Our village has been energy-independent since 2008. The micro-hydro paid for itself in 6 years. Now it funds the school."'}]
+  },
+  {
+    id:7, icon:'🌿', title:'Biomass Energy & Others', short:'Biomass',
+    kick:'Module 7 · Biomass, Geothermal, Tidal & RE Economics',
+    meta:['⏱ 12 min','♻️ Waste calculator','🎯 Capstone decision'],
+    badge:{icon:'🌿',name:'Earth Keeper'},
+    learn:`
+      <div class="cc hi"><div class="clbl">What Is Biomass Energy</div>
+      <div class="cbody">Biomass energy is the conversion of organic material — plants, trees, crops, agricultural waste — into useful energy forms: heat, electricity, and liquid fuels. It's essentially stored solar energy released through controlled combustion or biological processes.<br><br>India generates <strong>~500 million metric tonnes of biomass annually.</strong> Surplus available for energy: <strong>120–150 million MT/year.</strong></div></div>
+      <div class="cc"><div class="clbl">Biomass in India — Key Sources</div>
+      <div class="cbody">Bagasse (sugarcane), rice husk, wheat straw, cotton stalk, coconut shells, coffee waste, saw dust.<br><br>Installed biomass capacity in India: <strong>9,806 MW</strong> (grid: 9,131 MW + off-grid: 675 MW).<br><br><strong>Types of conversion:</strong>
+      <ul style="margin:7px 0 0 16px;line-height:1.9;font-size:12px;color:#444">
+        <li>Thermal: Direct combustion, pyrolysis, gasification</li>
+        <li>Biochemical: Anaerobic digestion (biogas), fermentation</li>
+      </ul></div></div>
+      <div class="cc"><div class="clbl">Geothermal & Tidal (Emerging)</div>
+      <div class="cbody"><strong>Geothermal:</strong> Heat from the earth's interior. India has geothermal potential in Puga Valley (J&K), Tattapani (Chhattisgarh), and the Deccan Traps — largely unexploited.<br><br><strong>Tidal:</strong> Energy from ocean tidal movements. India's Gulf of Khambhat has significant potential. High capital cost limits current deployment.</div></div>
+      <div class="cc"><div class="clbl">Economics of Renewable Energy — LCOE</div>
+      <div class="cbody">LCOE (Levelised Cost of Electricity) is the lifetime cost of generating one kWh, accounting for capital, fuel, maintenance, and financing. It's the standard for comparing RE sources.<br><br>
+      <div class="ebar-wrap">
+        <div class="erow"><div class="elbl"><span>Coal (India grid average)</span><span>₹4–6/kWh</span></div><div class="ebar"><div class="efill" style="width:85%;background:#e74c3c"></div></div></div>
+        <div class="erow"><div class="elbl"><span>Solar PV (utility scale, 2024)</span><span>₹2–2.5/kWh</span></div><div class="ebar"><div class="efill" style="width:40%;background:#f5c842"></div></div></div>
+        <div class="erow"><div class="elbl"><span>Wind (onshore, 2024)</span><span>₹2.5–3/kWh</span></div><div class="ebar"><div class="efill" style="width:50%;background:#52b788"></div></div></div>
+        <div class="erow"><div class="elbl"><span>Biomass (grid-connected)</span><span>₹4–5/kWh</span></div><div class="ebar"><div class="efill" style="width:80%;background:#8d6e63"></div></div></div>
+        <div class="erow"><div class="elbl"><span>Small Hydro (run-of-river)</span><span>₹3–4/kWh</span></div><div class="ebar"><div class="efill" style="width:65%;background:#1565c0"></div></div></div>
+      </div></div></div>`,
+    caseStudy:`
+      <div class="cshdr"><div class="cskick">📍 Rice Husk Biomass · Punjab / UP · Waste-to-Energy</div>
+      <div class="cstitle">Agricultural Waste Becomes Power</div>
+      <div class="cssub">North India · Rice milling cluster · Biomass gasification</div></div>
+      <div class="statrow">
+        <div class="mstat"><div class="v">500MT</div><div class="l">India's annual biomass surplus</div></div>
+        <div class="mstat"><div class="v">9,806 MW</div><div class="l">Installed biomass capacity</div></div>
+        <div class="mstat"><div class="v">60%</div><div class="l">Cost reduction vs diesel</div></div>
+      </div>
+      <div class="cc"><div class="clbl">The Model</div>
+      <div class="tl">
+        <div class="tli"><div class="tlt">Feedstock: Rice husk</div><div class="tlb">Rice mills generate rice husk as a byproduct — previously burned or dumped. Available at near-zero cost within 10km radius.</div></div>
+        <div class="tli"><div class="tlt">Technology: Gasification</div><div class="tlb">Rice husk converted to producer gas via downdraft gasifier. Gas powers an engine-generator set for electricity.</div></div>
+        <div class="tli"><div class="tlt">Economics</div><div class="tlb">Capital: ~₹40,000/kW. Fuel cost: near zero (waste feedstock). O&M: low. Vs diesel: 60% cost reduction. Payback: 3–5 years.</div></div>
+      </div></div>
+      <div class="insight"><div class="ilbl">💡 The Capstone Insight</div>
+      <div class="ibody">This is the course in one case: <strong>efficiency first</strong> (reduce waste), then <strong>generate locally</strong> (biomass from your own waste stream), then <strong>compare economics</strong> (LCOE vs grid vs diesel). All 7 modules apply here simultaneously.</div></div>`,
+    resources:`
+      <a class="rcard" href="https://mnre.gov.in/bio-energy" target="_blank"><div class="ricon" style="background:#e8f5e9">🌿</div><div><div class="rtitle">MNRE Bio-Energy Programme <span class="rtag" style="background:#e3f2fd;color:#1565c0">Govt</span></div><div class="rmeta">Biomass power, biogas, and waste-to-energy schemes</div></div></a>
+      <a class="rcard" href="https://beeindia.gov.in" target="_blank"><div class="ricon" style="background:#fff3e0">📈</div><div><div class="rtitle">BEE — RE Economics and Benchmarks <span class="rtag" style="background:#e8f5e9;color:#2e7d32">Free</span></div><div class="rmeta">LCOE data, energy audit benchmarks, sector reports</div></div></a>`,
+    decision:{prompt:'🎯 Capstone: A rice-farming district (50,000T of rice husk/year, chronic power cuts, no grid RE yet) asks for your RE recommendation. What do you propose?',
+      opts:[{l:'A · Biomass first',t:'Gasification plant using local rice husk — immediate, local, uses waste stream'},
+            {l:'B · Solar + storage',t:'Utility solar with battery — cheapest LCOE, but grid needed for export'},
+            {l:'C · Mixed portfolio',t:'Biomass (baseload) + solar (peak) + efficiency measures across all buildings'}]},
+    psycho:{a:'Pragmatist — correct for an isolated district. Local feedstock = energy security. Biomass provides baseload.',b:'Cost optimizer — solar LCOE is lower but doesn\'t solve the baseload problem in an off-grid district.',c:'Systems thinker — the correct answer. Mixed portfolios outperform single-source solutions in rural India.'},
+    persona:{
+      sme:{title:'Rice Milling Cluster Owner',body:'Your waste is your fuel. This module shows you how to convert rice husk into electricity — and cut your diesel bill by 60%.',stake:'⚠️ Continuing to burn or dump rice husk when it could power your mill is a missed ₹40L/year opportunity.',impl:'✅ MNRE biomass gasification scheme provides capital support. Payback: 3–5 years.'},
+      ulb:{title:'District Collector — Energy Planning',body:'Your district has surplus biomass, solar potential, and wind in some zones. A mixed RE portfolio addresses all energy needs.',stake:'⚠️ Single-source thinking (solar-only) leaves baseload gaps that diesel fills.',impl:'✅ The capstone proposal: biomass for baseload, solar for peak, efficiency measures for all public buildings. This is the brief.'},
+      pro:{title:'RE Consultant — Capstone Engagement',body:'This module is your toolkit. You\'ve now covered all 7 RE sources, regulatory frameworks, LCOE comparison, and India-specific case studies.',stake:'⚠️ A consultant who can only recommend one technology is limited.',impl:'✅ Your differentiator: multi-source portfolio thinking. This course gives you the language, data, and frameworks to pitch it.'}
+    },
+    forum:[{u:'SME User',t:'Started using our rice husk for power last quarter. Diesel consumption down 55%. Should have done this 5 years ago.'},
+           {u:'ULB User',t:'Our district plan now has biomass + solar as the two-source strategy. MNRE approved the DPR last month.'},
+           {u:'Pro User',t:'LCOE comparison is the slide that convinces every client. Solar wins on cost, biomass wins on reliability. Together they win.'}],
+    stories:[{a:'🌿',n:'Dr. Sanjay Tripathi',r:'Biomass Energy Researcher, IIT Delhi',q:'"India\'s 500 million tonnes of biomass surplus is an energy crisis waiting to be solved — and an economic opportunity hiding in plain sight."'},
+             {a:'📊',n:'Priyanka Rao',r:'RE Portfolio Analyst, Bangalore',q:'"The best project I ever worked on was a rice district that went from 100% diesel to 70% RE in 3 years. Biomass + solar + one good energy audit."'}]
+  }
+];
+
+// ─────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────
+let currentMod = 0; // 0-indexed
+let xp = 0;
+let completed = [];
+let lives = 3;
+let decisionMade = false;
+let viewedBonus = new Set();
+let storyBonus = new Set();
+let efficiencyBonus = new Set();
+let caseStoryState = {};
+const XP_PER_MODULE = 120;
+const LEVELS = ['Beginner','Energy Learner','Efficiency Seeker','RE Aware','Energy Analyst','RE Strategist','Master Planner','Energy Champion'];
+const LEVEL_THRESHOLDS = [0,100,200,350,500,650,800,950];
+
+// ─────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────
+function init() {
+  buildProgressStrip();
+  buildPathway();
+  buildBadges();
+  renderModule(0);
+}
+
+// ─────────────────────────────────────────
+// PROGRESS STRIP
+// ─────────────────────────────────────────
+function buildProgressStrip() {
+  const el = document.getElementById('pstrip');
+  el.innerHTML = MODS.map((m,i) => {
+    let cls = i===currentMod ? 'active' : completed.includes(i) ? 'done' : i===0 || completed.includes(i-1) ? 'unlocked' : 'locked';
+    return `<span class="ms ${cls}" onclick="tryNav(${i})">${completed.includes(i)?'✓ ':''}${m.short}</span>${i<6?'<span class="ma">›</span>':''}`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+// PATHWAY
+// ─────────────────────────────────────────
+function buildPathway() {
+  const el = document.getElementById('ptrack');
+  el.innerHTML = MODS.map((m,i) => {
+    const isDone = completed.includes(i);
+    const isCurr = i === currentMod;
+    const isUnlocked = i===0 || completed.includes(i-1);
+    const nc = isDone ? 'done' : isCurr ? 'curr' : isUnlocked ? 'unlocked' : 'locked';
+    const lc = isDone ? 'done' : isCurr ? 'curr' : '';
+    return `
+      <div class="pnode" onclick="tryNav(${i})">
+        <div class="nc ${nc}">${isDone?'✅':m.icon}</div>
+        <div class="nlbl ${lc}">${m.short}</div>
+      </div>
+      ${i<6?'<div class="pline"></div>':''}`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+// BADGES
+// ─────────────────────────────────────────
+function buildBadges() {
+  const el = document.getElementById('badgelist');
+  el.innerHTML = MODS.map((m,i) => {
+    const earned = completed.includes(i);
+    const inprog = i === currentMod;
+    const lbl = earned ? `<div class="blbl bl-earned">Earned</div>` : inprog ? `<div class="blbl bl-prog">In Progress</div>` : `<div class="blbl bl-locked">Locked</div>`;
+    return `<div class="bi ${earned?'':'locked'}"><div class="bicon">${m.badge.icon}</div><div class="bname">${m.badge.name}</div>${lbl}</div>`;
+  }).join('');
+}
+
+// ─────────────────────────────────────────
+// NAVIGATION
+// ─────────────────────────────────────────
+function tryNav(i) {
+  if (i === 0 || completed.includes(i-1) || completed.includes(i)) {
+    currentMod = i;
+    renderModule(i);
+    buildProgressStrip();
+    buildPathway();
+    buildBadges();
+    // reset tabs
+    document.querySelectorAll('.tb').forEach((b,j)=>b.classList.toggle('active',j===0));
+    document.querySelectorAll('.tpane').forEach((p,j)=>p.classList.toggle('active',j===0));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+// ─────────────────────────────────────────
+// RENDER MODULE
+// ─────────────────────────────────────────
+function renderModule(i) {
+  const m = MODS[i];
+  // Header
+  document.getElementById('lkick').textContent = m.kick;
+  document.getElementById('ltitle').textContent = m.title;
+  document.getElementById('lmeta').innerHTML = m.meta.map(x=>`<span class="lchip">${x}</span>`).join('');
+  // Tabs
+  document.getElementById('pane-learn').innerHTML = m.learn;
+  document.getElementById('pane-casestudy').innerHTML = buildCaseStory(i);
+  document.getElementById('pane-resources').innerHTML = m.resources;
+  // Decision
+  const d = m.decision;
+  document.getElementById('dprompt').textContent = d.prompt;
+  document.getElementById('dopts').innerHTML = d.opts.map((o,j)=>`<button class="dbtn" onclick="selectDec(this,'${String.fromCharCode(97+j)}')" id="dopt${j}"><span class="dlbl">${o.l}</span>${o.t}</button>`).join('');
+  const cb = document.getElementById('completebtn');
+  cb.disabled = completed.includes(i) || !decisionMade;
+  cb.textContent = completed.includes(i) ? '✅ Module Complete' : '✅ Complete Module — Earn Badge';
+  // Context
+  renderContext(i);
+  // Forum
+  renderForum(m);
+  // Stories
+  renderStories(m);
+  decisionMade = false;
+  cb.disabled = completed.includes(i) || !decisionMade;
+}
+
+// ─────────────────────────────────────────
+// PERSONA CONTEXT
+// ─────────────────────────────────────────
+function renderContext(i) {
+  const m = MODS[i];
+  const p = m.persona;
+  const psyHtml = `<div class="psy"><div class="psylbl">🧠 Your Thinker Profile</div><div class="psybody" id="psybody">Make a decision below to reveal your profile for this module.</div><span class="archip" id="archip" style="display:none"></span></div>`;
+  document.getElementById('ctx-col').innerHTML = `
+    <div class="for-sme"><div class="ctx ctx-sme"><div class="ctxlbl">🏭 Your Situation</div><div class="ctxtitle">${p.sme.title}</div><div class="ctxbody">${p.sme.body}</div><div class="ctxstake"><strong>⚠️ What's at Stake</strong>${p.sme.stake}</div><div class="ctxstake" style="background:rgba(82,183,136,0.2);margin-top:6px"><strong>✅ Implication</strong>${p.sme.impl}</div></div></div>
+    <div class="for-ulb"><div class="ctx ctx-ulb"><div class="ctxlbl">🏛️ Your Situation</div><div class="ctxtitle">${p.ulb.title}</div><div class="ctxbody">${p.ulb.body}</div><div class="ctxstake"><strong>⚠️ What's at Stake</strong>${p.ulb.stake}</div><div class="ctxstake" style="background:rgba(82,183,136,0.2);margin-top:6px"><strong>✅ Implication</strong>${p.ulb.impl}</div></div></div>
+    <div class="for-pro"><div class="ctx ctx-pro"><div class="ctxlbl">🌱 Your Situation</div><div class="ctxtitle">${p.pro.title}</div><div class="ctxbody">${p.pro.body}</div><div class="ctxstake"><strong>⚠️ What's at Stake</strong>${p.pro.stake}</div><div class="ctxstake" style="background:rgba(82,183,136,0.2);margin-top:6px"><strong>✅ Implication</strong>${p.pro.impl}</div></div></div>
+    ${psyHtml}`;
+  // re-apply persona visibility
+  const body = document.body;
+  const cls = body.className;
+  body.className = cls; // triggers CSS
+}
+
+// ─────────────────────────────────────────
+// FORUM
+// ─────────────────────────────────────────
+function renderForum(m) {
+  document.getElementById('forum-msgs').innerHTML = m.forum.map(f=>`<div class="fmsg"><div class="fu">${f.u} · M${m.id}</div><div class="ft">${f.t}</div></div>`).join('');
+}
+
+// ─────────────────────────────────────────
+// STORIES
+// ─────────────────────────────────────────
+function renderStories(m) {
+  document.getElementById('story-cards').innerHTML = m.stories.map((s,i)=>`<div class="scard" onclick="storyXP(${i})"><div class="savatar">${s.a}</div><div><div class="sname">${s.n}</div><div class="srole">${s.r}</div><div class="squote">"${s.q}"</div></div></div>`).join('');
+}
+
+// ─────────────────────────────────────────
+// CASE STUDY DECISION STORY
+// ─────────────────────────────────────────
+function getPersonaKey() {
+  if(document.body.classList.contains('show-ulb')) return 'ulb';
+  if(document.body.classList.contains('show-pro')) return 'pro';
+  return 'sme';
+}
+
+function caseMeta(html) {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return {
+    title: div.querySelector('.cstitle')?.textContent || 'Case Study',
+    subtitle: div.querySelector('.cssub')?.textContent || 'Field case',
+    insight: div.querySelector('.ibody')?.textContent || 'Use the evidence to make a defensible recommendation.'
+  };
+}
+
+function caseNodes(m) {
+  const p = m.persona[getPersonaKey()];
+  const meta = caseMeta(m.caseStudy);
+  const opts = m.decision.opts;
+  const outcomes = {};
+  opts.forEach((o,i) => {
+    const key = String.fromCharCode(97+i);
+    outcomes['outcome-'+key] = {
+      kicker:'Decision Consequence',
+      title:o.l,
+      body:`${o.t}<br><br><strong>Profile read:</strong> ${m.psycho[key] || 'This is a defensible branch if you can support it with case evidence.'}`,
+      choices:[
+        {to:'evidence',label:'Audit the evidence',text:'Open the case file and compare this branch against the facts.'},
+        {to:'brief',label:'Try another path',text:'Return to the field brief and make a different call.'}
+      ]
+    };
+  });
+  return {
+    brief:{
+      kicker:`Decision Story · Module ${m.id}`,
+      title:meta.title,
+      body:`You are entering the case as <strong>${p.title}</strong>.<br><br>${p.body}<br><br>Your job is to choose what to investigate first before budget, policy, or technical assumptions harden into a plan.`,
+      choices:[
+        {to:'context',label:'Read the field context',text:'Start with stakeholder pressure and local constraints.'},
+        {to:'tradeoff',label:'Frame the decision',text:'Turn the case into a clear recommendation choice.'},
+        {to:'evidence',label:'Open evidence file',text:'Inspect the original case notes, data, and insight.'}
+      ]
+    },
+    context:{
+      kicker:'Scene 2 · Stakeholder Pressure',
+      title:p.title,
+      body:`<strong>What is at stake:</strong> ${p.stake}<br><br><strong>Implication:</strong> ${p.impl}`,
+      choices:[
+        {to:'tradeoff',label:'Move to recommendation',text:'Convert the pressure into a decision branch.'},
+        {to:'evidence',label:'Check the case record',text:'Validate the pressure against the documented case.'}
+      ]
+    },
+    tradeoff:{
+      kicker:'Scene 3 · Recommendation Fork',
+      title:m.decision.prompt.replace('🎯 ',''),
+      body:`The case is no longer just background reading. Choose a branch, then inspect how that choice changes your interpretation of the evidence.`,
+      choices:opts.map((o,i)=>({to:'outcome-'+String.fromCharCode(97+i),label:o.l,text:o.t}))
+    },
+    evidence:{
+      kicker:'Evidence File',
+      title:meta.subtitle,
+      body:`${meta.insight}<br><br>The full case file is available below. Use it to defend or revise your branch.`,
+      evidence:true,
+      choices:[
+        {to:'tradeoff',label:'Return to decision fork',text:'Use the evidence to choose a recommendation.'},
+        {to:'brief',label:'Restart from field brief',text:'Reset the story and review the situation again.'}
+      ]
+    },
+    ...outcomes
+  };
+}
+
+function buildCaseStory(i) {
+  if(!caseStoryState[i]) caseStoryState[i] = {node:'brief', history:[]};
+  const m = MODS[i];
+  const state = caseStoryState[i];
+  const nodes = caseNodes(m);
+  const node = nodes[state.node] || nodes.brief;
+  const order = ['brief','context','tradeoff','evidence'];
+  const progress = order.map((id,idx) => {
+    const active = id === state.node || (state.node.startsWith('outcome-') && id === 'tradeoff');
+    const label = ['Brief','Context','Fork','Evidence'][idx];
+    return `<div class="case-step ${active?'active':''}"><span class="case-dot">${idx+1}</span>${label}</div>`;
+  }).join('');
+  const choices = node.choices.map(c => `
+    <button class="case-choice" onclick="caseGo('${c.to}')">
+      <strong>${c.label}</strong>
+      <span>${c.text}</span>
+    </button>`).join('');
+  const evidence = node.evidence ? `<details class="case-evidence" open><summary>Original case evidence</summary>${m.caseStudy}</details>` : '';
+  return `
+    <div class="case-tree">
+      <div class="case-stage">
+        <div class="case-kicker">${node.kicker}</div>
+        <div class="case-title">${node.title}</div>
+        <div class="case-body">${node.body}</div>
+        <div class="case-choices">${choices}</div>
+      </div>
+      <div class="case-map">
+        <div class="case-map-title">Story Path</div>
+        ${progress}
+        <div class="case-actions">
+          <button class="case-nav" onclick="caseBack()" ${state.history.length?'':'disabled'}>Back</button>
+          <button class="case-nav" onclick="caseRestart()">Restart</button>
+        </div>
+      </div>
+    </div>
+    ${evidence}`;
+}
+
+function refreshCaseStory() {
+  const pane = document.getElementById('pane-casestudy');
+  if(pane) pane.innerHTML = buildCaseStory(currentMod);
+}
+
+function caseGo(node) {
+  const state = caseStoryState[currentMod] || {node:'brief', history:[]};
+  state.history.push(state.node);
+  state.node = node;
+  caseStoryState[currentMod] = state;
+  refreshCaseStory();
+}
+
+function caseBack() {
+  const state = caseStoryState[currentMod];
+  if(!state || !state.history.length) return;
+  state.node = state.history.pop();
+  refreshCaseStory();
+}
+
+function caseRestart() {
+  caseStoryState[currentMod] = {node:'brief', history:[]};
+  refreshCaseStory();
+}
+
+// ─────────────────────────────────────────
+// DECISIONS
+// ─────────────────────────────────────────
+function selectDec(btn, opt) {
+  document.querySelectorAll('.dbtn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  const psy = MODS[currentMod].psycho;
+  const txt = psy[opt] || 'Interesting choice — reflect on what this reveals about your approach.';
+  const el = document.getElementById('psybody');
+  const chip = document.getElementById('archip');
+  if(el){ el.innerHTML = txt; }
+  if(chip){ chip.textContent = opt.toUpperCase()+' Choice'; chip.style.display='inline-block'; }
+  if(!decisionMade) { addXP(20); decisionMade = true; }
+  // enable complete button
+  document.getElementById('completebtn').disabled = completed.includes(currentMod);
+}
+
+// ─────────────────────────────────────────
+// COMPLETE MODULE
+// ─────────────────────────────────────────
+function completeModule() {
+  if(completed.includes(currentMod)) return;
+  completed.push(currentMod);
+  addXP(XP_PER_MODULE);
+  // lose a life if wrong decision? (optional - keep it positive here)
+  buildProgressStrip();
+  buildPathway();
+  buildBadges();
+  const cb = document.getElementById('completebtn');
+  cb.textContent = '✅ Module Complete';
+  cb.disabled = true;
+  cb.classList.add('flash');
+  // auto-unlock next
+  if(currentMod < 6) {
+    setTimeout(()=>{ tryNav(currentMod+1); }, 800);
+  } else {
+    // All done!
+    document.getElementById('xpdisplay').textContent = '🏆 Course Complete! All 7 Badges Earned';
+    document.getElementById('ulvl').textContent = 'LVL 8 · Energy Champion';
+  }
+}
+
+// ─────────────────────────────────────────
+// XP + LEVELS
+// ─────────────────────────────────────────
+function addXP(n) {
+  xp += n;
+  document.getElementById('xpdisplay').textContent = `⚡ ${xp} XP`;
+  document.getElementById('mexp').textContent = xp+' XP';
+  // Level
+  let lvl = 0;
+  for(let i=LEVEL_THRESHOLDS.length-1;i>=0;i--){ if(xp>=LEVEL_THRESHOLDS[i]){lvl=i;break;} }
+  document.getElementById('ulvl').textContent = `LVL ${lvl+1} · ${LEVELS[lvl]}`;
+  // XP bar (progress to next level)
+  const nextThresh = LEVEL_THRESHOLDS[Math.min(lvl+1,7)];
+  const currThresh = LEVEL_THRESHOLDS[lvl];
+  const pct = lvl>=7 ? 100 : Math.min(100, ((xp-currThresh)/(nextThresh-currThresh))*100);
+  document.getElementById('xpbar').style.width = pct+'%';
+  document.getElementById('xptxt').textContent = lvl>=7 ? 'Max Level!' : `${xp-currThresh} / ${nextThresh-currThresh} XP to LVL ${lvl+2}`;
+}
+
+// ─────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────
+function st(btn, tab) {
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tpane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('pane-'+tab).classList.add('active');
+  const key = `${currentMod}:${tab}`;
+  if(tab!=='learn' && !viewedBonus.has(key)) {
+    viewedBonus.add(key);
+    addXP(5);
+  }
+}
+
+// ─────────────────────────────────────────
+// SUPPORT PANEL TOGGLES
+// ─────────────────────────────────────────
+function ss(btn, panel) {
+  document.querySelectorAll('.support-tab').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.support-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('support-'+panel).classList.add('active');
+}
+
+// ─────────────────────────────────────────
+// STORY BONUS
+// ─────────────────────────────────────────
+function storyXP(i) {
+  const key = `${currentMod}:${i}`;
+  if(storyBonus.has(key)) return;
+  storyBonus.add(key);
+  addXP(10);
+}
+
+// ─────────────────────────────────────────
+// APPLIANCE TOGGLE (M2)
+// ─────────────────────────────────────────
+function tog(card) {
+  card.classList.toggle('on');
+  let t=0;
+  document.querySelectorAll('#apps2 .acard.on').forEach(c=>t+=parseInt(c.dataset.w));
+  const tw = document.getElementById('tw2');
+  const em = document.getElementById('em2');
+  if(tw) tw.textContent = t;
+  if(em) {
+    if(t<=1800){
+      em.textContent='Excellent — load cut. Solar system now ~30% smaller.';em.style.color='#27ae60';
+      if(!efficiencyBonus.has(currentMod)){efficiencyBonus.add(currentMod);addXP(5);}
+    }
+    else if(t<=2500){em.textContent='Try LED + 5-star AC + BEE motor.';em.style.color='#f39c12';}
+    else{em.textContent='High load — 30–40% savings possible here.';em.style.color='#e74c3c';}
+  }
+}
+
+// ─────────────────────────────────────────
+// PERSONA SWITCHER
+// ─────────────────────────────────────────
+function sp(btn,p) {
+  document.querySelectorAll('.p-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.body.className = 'show-'+p;
+  if(document.getElementById('pane-casestudy')?.classList.contains('active')) refreshCaseStory();
+}
+
+// ─────────────────────────────────────────
+// START
+// ─────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
